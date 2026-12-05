@@ -1,0 +1,18 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  dylib:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          xcrun -sdk iphoneos clang \
+            -target arm64-apple-ios14.0 \
+            -fobjc-arc -O2 -dynamiclib \
+            -framework Foundation -framework UIKit \
+            -install_name @executable_path/Frameworks/libgridcfg.dylib \
+            gridcfg.m -o libgridcfg.dylib
+      - uses: actions/upload-artifact@v4
+        with:
+          name: libgridcfg
+          path: libgridcfg.dylib
